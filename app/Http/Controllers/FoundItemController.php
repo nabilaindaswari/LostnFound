@@ -76,8 +76,10 @@ class FoundItemController extends Controller
         ]);
     }
     public function showid($id)
-    {
+    {   
         $item = Item::findOrFail($id);
-        return view('temuan.detail', ['title' => 'Detail Temuan', 'item' => $item]);
+        $attempts = $item->claims()->where('user_id', auth()->id())->count();
+        $claimbenar = $item->claims()->where('user_id', auth()->id())->where('is_correct', true)->exists();
+        return view('temuan.detail', ['title' => 'Detail Temuan', 'item' => $item, 'attempts' => $attempts, 'claimBenar' => $claimbenar]);
     }
 }

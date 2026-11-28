@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\FoundItemController;
+use App\Http\Controllers\ClaimController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 
@@ -35,6 +36,7 @@ Route::get('/temuan/create', [FoundItemController::class, 'showCreate'])->name('
 Route::get('/temuan/{id}', [FoundItemController::class, 'showid'])->name('temuan.show')->middleware(['auth', 'banned']);
 Route::post('/temuan', [FoundItemController::class, 'createTemuan'])->name('temuan.post')->middleware(['auth', 'banned']);
 
+Route::post('/claim/{item}', [ClaimController::class, 'store'])->name('claim.store')->middleware(['auth', 'banned']);
 
 Route::get('/', function () {
     return view('home', ['title'=> 'Home']);
