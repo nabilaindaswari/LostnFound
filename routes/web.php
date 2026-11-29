@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\FoundItemController;
+use App\Http\Controllers\LostItemController;
 use App\Http\Controllers\ClaimController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
@@ -37,6 +38,12 @@ Route::get('/temuan/{id}', [FoundItemController::class, 'showid'])->name('temuan
 Route::post('/temuan', [FoundItemController::class, 'createTemuan'])->name('temuan.post')->middleware(['auth', 'banned']);
 
 Route::post('/claim/{item}', [ClaimController::class, 'store'])->name('claim.store')->middleware(['auth', 'banned']);
+
+// hilang
+Route::get('/hilang', [LostItemController::class, 'showCatalog'])->name('hilang.index');
+Route::get('/hilang/create', [LostItemController::class, 'showCreate'])->name('hilang.create')->middleware(['auth', 'banned']);
+Route::get('/hilang/{id}', [LostItemController::class, 'showid'])->name('hilang.show')->middleware(['auth', 'banned']);
+Route::post('/hilang', [LostItemController::class, 'createHilang'])->name('hilang.post')->middleware(['auth', 'banned']);
 
 Route::get('/', function () {
     return view('home', ['title'=> 'Home']);
