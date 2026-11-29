@@ -73,7 +73,7 @@ $title = 'Detail Temuan'
                         <dd class="font-medium text-right">{{ $item->event_date->format('d/m/Y') }}</dd>
                     </div>
                 </dl>
-                
+
                 {{--informasi sensitif sengaja disembunyikan sampai klaim benar. --}}
                 @if ($claimBenar)
                     <div class="mt-6 px-4 py-4 rounded-lg border border-secondary/25 text-sm bg-white">
@@ -132,6 +132,10 @@ $title = 'Detail Temuan'
             <!-- kalo yang buka adalah pelapornya sendiri -->
             <div class="mt-4 px-4 py-3 rounded-lg border border-secondary/25 text-sm text-secondary">
                 Ini adalah laporan buatanmu.
+            </div>
+            @elseif ($claimBenar)
+            <div class="mt-4 px-4 py-3 rounded-lg border border-secondary/25 text-sm text-secondary">
+                Kamu telah berhasil membuktikan kamu pemiliknya.
             </div>
             @else
             <p class="mt-2 text-sm text-secondary">
