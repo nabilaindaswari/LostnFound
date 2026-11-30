@@ -3,6 +3,7 @@
 use App\Http\Controllers\FoundItemController;
 use App\Http\Controllers\LostItemController;
 use App\Http\Controllers\ClaimController;
+use App\Http\Controllers\PostinganController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 
@@ -45,6 +46,12 @@ Route::get('/hilang/create', [LostItemController::class, 'showCreate'])->name('h
 Route::get('/hilang/{id}', [LostItemController::class, 'showid'])->name('hilang.show')->middleware(['auth', 'banned']);
 Route::post('/hilang', [LostItemController::class, 'createHilang'])->name('hilang.post')->middleware(['auth', 'banned']);
 
+
+// // Postingan
+Route::get('/postingan', [PostinganController::class, 'index'])->name('postingan.index')->middleware(['auth', 'banned']);
+Route::get('/postingan/{item}/claimers', [PostinganController::class, 'claimers'])->name('postingan.claimers')->middleware(['auth', 'banned']);
+Route::post('/postingan/{item}/status', [PostinganController::class, 'updateStatus'])->name('postingan.status')->middleware(['auth', 'banned']);
+
 Route::get('/', function () {
     return view('home', ['title'=> 'Home']);
     // masih sementara
@@ -54,3 +61,5 @@ Route::get('/', function () {
 Route::fallback(function () {
     return response()->view('errors.404', [], 404);
 });
+
+
