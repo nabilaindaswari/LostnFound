@@ -35,7 +35,7 @@
                     
                     <li class="flex items-center gap-3 pl-2">
                         @auth
-                            <a href="#" class="font-medium block px-3 py-2 rounded-full hover:text-primary hover:bg-hint transition-colors">{{ auth()->user()->name }}</a>
+                            <a href="{{ route('postingan.index') }}" class="font-medium block px-3 py-2 rounded-full hover:text-primary hover:bg-hint transition-colors">{{ auth()->user()->name }}</a>
                             <x-logout />
                         @endauth
 
