@@ -17,12 +17,8 @@ $title = 'Detail Temuan'
 
     <main class="w-full max-w-4xl mx-auto px-6 lg:px-8 py-5">
 
-        <!-- status message, kalo misalnya berhasil membuat laporan -->
-        @if (session('success') || session('error'))
-        <div class="mb-6 px-4 py-3 rounded-lg border border-secondary bg-hint text-sm">
-            {{ session('success')??session('error') }}
-        </div>
-        @endif
+        <x-alert />
+        <x-alert type="error" />
 
         <!-- kembali -->
         <a href="{{ route('temuan.index') }}" class="text-sm text-secondary hover:underline">
@@ -80,30 +76,30 @@ $title = 'Detail Temuan'
                         <p class="font-semibold text-primary">Informasi pelapor</p>
 
                         @if ($item->user->banned_at)
-                            <div class="mt-3 px-3 py-2 rounded-lg border border-secondary/25 text-secondary">
+                            <div class="mt-3 px-3 py-2 rounded-lg border border-red-200 bg-red-50 text-red-700">
                                 Pengguna telah dinonaktifkan. Segala interaksi di luar aplikasi menjadi tanggung jawab pengguna
                                 masing-masing; pihak aplikasi tidak bertanggung jawab atas kesepakatan di luar aplikasi.
                             </div>
-                        @else
-                            <dl class="mt-3 pt-3 border-t border-secondary/15 space-y-3">
-                                <div class="flex justify-between gap-4">
-                                    <dt class="text-secondary">Nama</dt>
-                                    <dd class="font-medium text-right">{{ $item->user->name }}</dd>
-                                </div>
-                                <div class="flex justify-between gap-4">
-                                    <dt class="text-secondary">NIM</dt>
-                                    <dd class="font-medium text-right">{{ $item->user->nim }}</dd>
-                                </div>
-                                <div class="flex justify-between gap-4">
-                                    <dt class="text-secondary">Email</dt>
-                                    <dd class="font-medium text-right break-all">{{ $item->user->email }}</dd>
-                                </div>
-                                <div class="flex justify-between gap-4">
-                                    <dt class="text-secondary">Telepon</dt>
-                                    <dd class="font-medium text-right">{{ $item->user->phone }}</dd>
-                                </div>
-                            </dl>
                         @endif
+
+                        <dl class="mt-3 pt-3 border-t border-secondary/15 space-y-3">
+                            <div class="flex justify-between gap-4">
+                                <dt class="text-secondary">Nama</dt>
+                                <dd class="font-medium text-right">{{ $item->user->name }}</dd>
+                            </div>
+                            <div class="flex justify-between gap-4">
+                                <dt class="text-secondary">NIM</dt>
+                                <dd class="font-medium text-right">{{ $item->user->nim }}</dd>
+                            </div>
+                            <div class="flex justify-between gap-4">
+                                <dt class="text-secondary">Email</dt>
+                                <dd class="font-medium text-right break-all">{{ $item->user->email }}</dd>
+                            </div>
+                            <div class="flex justify-between gap-4">
+                                <dt class="text-secondary">Telepon</dt>
+                                <dd class="font-medium text-right">{{ $item->user->phone }}</dd>
+                            </div>
+                        </dl>
 
                         <dl class="mt-4 pt-3 border-t border-secondary/15 space-y-3">
                             <div class="flex justify-between gap-4">

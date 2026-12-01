@@ -34,11 +34,8 @@ $title = 'Postingan Saya'
 
         </div>
 
-        @if (session('success')  || session('error'))
-            <div class="mb-6 px-4 py-3 rounded-lg border border-secondary bg-hint text-sm">
-                {{ session('success') ?? session('error') }}
-            </div>
-        @endif
+        <x-alert />
+        <x-alert type="error" />
 
         <!-- daftar barang -->
         @forelse ($items as $item)
@@ -55,8 +52,13 @@ $title = 'Postingan Saya'
                                 <img src="{{ asset('storage/' . $item->photo) }}" alt="{{ $item->name }}"
                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                             @else
-                                <div>
-                                    Pelapor tidak melampirkan foto
+                                <div class="w-full h-full flex flex-col items-center justify-center gap-2 text-sm text-secondary">
+                                    <svg class="w-8 h-8 text-secondary/40" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3l18 18" />
+                                    </svg>
+                                    <span class="px-2 text-center">Pelapor tidak melampirkan foto</span>
                                 </div>
                             @endif
                         </div >

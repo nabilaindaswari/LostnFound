@@ -4,6 +4,8 @@ use App\Http\Controllers\FoundItemController;
 use App\Http\Controllers\LostItemController;
 use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\PostinganController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\NotificationController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 
@@ -51,6 +53,25 @@ Route::post('/hilang', [LostItemController::class, 'createHilang'])->name('hilan
 Route::get('/postingan', [PostinganController::class, 'index'])->name('postingan.index')->middleware(['auth', 'banned']);
 Route::get('/postingan/{item}/claimers', [PostinganController::class, 'claimers'])->name('postingan.claimers')->middleware(['auth', 'banned']);
 Route::post('/postingan/{item}/status', [PostinganController::class, 'updateStatus'])->name('postingan.status')->middleware(['auth', 'banned']);
+
+// // Notifikasi
+Route::prefix('notifications')->name('notifications.')->middleware(['auth', 'banned'])->group(function () {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::post('/read-all', [NotificationController::class, 'readAll'])->name('readAll');
+    Route::get('/{notification}', [NotificationController::class, 'read'])->name('read');
+});
+
+// // Admin
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'banned', 'admin'])->group(function () {
+    Route::get('/', [AdminController::class, 'index'])->name('index');
+    Route::get('/users', [AdminController::class, 'users'])->name('users');
+    Route::get('/users/{user}', [AdminController::class, 'user'])->name('user');
+    Route::post('/users/{user}/ban', [AdminController::class, 'ban'])->name('users.ban');
+    Route::post('/users/{user}/unban', [AdminController::class, 'unban'])->name('users.unban');
+    Route::get('/items', [AdminController::class, 'items'])->name('items');
+    Route::post('/items/{item}/delete', [AdminController::class, 'deleteItem'])->name('items.delete');
+    Route::get('/suspicious', [AdminController::class, 'suspicious'])->name('suspicious');
+});
 
 Route::get('/', function () {
     return view('home', ['title'=> 'Home']);

@@ -39,12 +39,8 @@ $title = 'Barang Temuan'
             </a>
         </div>
 
-        <!-- status message, kalo misalnya berhasil membuat laporan -->
-        @if (session('success'))
-            <div class="mb-6 px-4 py-3 rounded-lg border border-secondary bg-hint text-sm">
-                {{ session('success') }}
-            </div>
-        @endif
+        <x-alert />
+        <x-alert type="error" />
 
         <form method="GET" action="{{ route('temuan.index') }}" class="mb-6 flex flex-wrap gap-3 items-end">
 

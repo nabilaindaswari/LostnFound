@@ -4,7 +4,7 @@
         <div class="flex items-center justify-between h-16 gap-4">
 
             <!-- Brand / Logo -->
-            <a href="#" class="text-lg font-semibold tracking-tight  transition-opacity">
+            <a href="{{ route('home') }}" class="text-lg font-semibold tracking-tight  transition-opacity">
                 {{$brand}}
             </a>
 
@@ -33,6 +33,27 @@
                         <a href={{ route('temuan.index') }}
                             class="block px-3 py-2 rounded-full hover:text-primary hover:bg-hint transition-colors">Penemuan</a>
                     </li>
+
+                    @auth
+                        <li>
+                            <a href="{{ route('notifications.index') }}"
+                                class="block px-3 py-2 rounded-full hover:text-primary hover:bg-hint transition-colors">
+                                Notifikasi
+                                @if (auth()->user()->unreadNotifications->count() > 0)
+                                    <span class="ml-1 text-[10px] bg-white text-primary px-1.5 py-0.5 rounded-full">
+                                        {{ auth()->user()->unreadNotifications->count() }}
+                                    </span>
+                                @endif
+                            </a>
+                        </li>
+
+                        @if (auth()->user()->isAdmin())
+                            <li>
+                                <a href="{{ route('admin.index') }}"
+                                    class="block px-3 py-2 rounded-full hover:text-primary hover:bg-hint transition-colors">Admin</a>
+                            </li>
+                        @endif
+                    @endauth
 
                     <li class="flex items-center gap-3 pl-2">
                         @auth
@@ -72,20 +93,33 @@
 
         <ul class="text-center px-8 pt-2 space-y-3 text-xl font-semibold tracking-tight">
             <li>
-                <a href="#" @click="open = false"
+                <a href="{{ route('temuan.index') }}" @click="open = false"
                     class="inline-block pb-1 border-b border-white hover:opacity-60 transition-opacity">Penemuan</a>
             </li>
             <li>
-                <a href="#" @click="open = false"
+                <a href="{{ route('hilang.index') }}" @click="open = false"
                     class="inline-block pb-1 border-b border-white/40 hover:opacity-60 transition-opacity">Kehilangan</a>
             </li>
-            <li>
-                <a href="#" @click="open = false"
-                    class="inline-block pb-1 border-b border-white/40 hover:opacity-60 transition-opacity">Notifikasi</a>
-            </li>
+            @auth
+                <li>
+                    <a href="{{ route('notifications.index') }}" @click="open = false"
+                        class="inline-block pb-1 border-b border-white/40 hover:opacity-60 transition-opacity">
+                        Notifikasi
+                        @if (auth()->user()->unreadNotifications->count() > 0)
+                            <span class="ml-1 text-xs">({{ auth()->user()->unreadNotifications->count() }})</span>
+                        @endif
+                    </a>
+                </li>
+                @if (auth()->user()->isAdmin())
+                    <li>
+                        <a href="{{ route('admin.index') }}" @click="open = false"
+                            class="inline-block pb-1 border-b border-white/40 hover:opacity-60 transition-opacity">Admin</a>
+                    </li>
+                @endif
+            @endauth
             <li class="flex flex-col items-center justify-center gap-3">
                 @auth
-                    <span>{{ auth()->user()->name }}</span>
+                    <a href="{{ route('postingan.index') }}" @click="open = false">{{ auth()->user()->name }}</a>
                     <x-logout />
                 @endauth
 
