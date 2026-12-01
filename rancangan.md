@@ -156,3 +156,19 @@ dicatat setiap kali searcher menjawab pertanyaan.
 - klaim benar pertama mengubah status dari open jadi claimed
 
 kalau benar, searcher dapat melihat semua informasi pelapor (name, nim, email, phone) dan kept_by.
+
+
+# NOTIFICATIONS
+Menggunakan tabel `notifications` bawaan Laravel (database notification).
+
+01. id (uuid)
+02. type
+03. notifiable_type
+04. notifiable_id
+05. data
+06. read_at
+07. created_at, updated_at
+
+Isi awal (2026-12-01):
+- Saat klaim barang temuan (`type = found`) dijawab benar, pemilik postingan mendapat notifikasi berisi `item_id`, `item_name`, dan pesan bahwa ada yang berhasil klaim.
+- Notifikasi dibuka dari menu Notifikasi, ditandai sudah dibaca, lalu diarahkan ke halaman daftar klaim benar postingan terkait (`postingan.claimers`).

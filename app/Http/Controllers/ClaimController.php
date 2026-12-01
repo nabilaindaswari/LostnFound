@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use App\Models\ItemQuestion;
 use App\Models\Item;
 use App\Models\Claim;
+use App\Notifications\ClaimCorrectNotification;
 
 class ClaimController extends Controller
 {
@@ -54,6 +55,7 @@ class ClaimController extends Controller
             $claims->user_id = Auth::id();
             $item->save();
             $claims->save();
+            $item->user->notify(new ClaimCorrectNotification($item));
             return redirect()->route('temuan.show', ['id' => $item->id])->with('success', 'Validasi sukses!');
         }
         else{
