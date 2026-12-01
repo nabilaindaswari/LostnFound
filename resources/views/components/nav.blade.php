@@ -8,7 +8,7 @@
                 {{$brand}}
             </a>
 
-            <!-- search bar -->
+            <!-- search bar
             <form class="relative flex items-center transition-opacity duration-150"
                 :class="open && 'opacity-0 pointer-events-none md:opacity-100 md:pointer-events-auto'"
                 action="{{ request()->routeIs('hilang.*') ? route('hilang.index') : route('temuan.index') }}"
@@ -20,7 +20,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
-            </form>
+            </form> -->
 
             <!-- Desktop Nav Items & Search -->
             <div class="hidden md:flex items-center gap-2">
