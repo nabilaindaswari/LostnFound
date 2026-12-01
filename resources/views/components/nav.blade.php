@@ -10,9 +10,10 @@
 
             <!-- search bar -->
             <form class="relative flex items-center transition-opacity duration-150"
-                :class="open && 'opacity-0 pointer-events-none md:opacity-100 md:pointer-events-auto'" action="#"
+                :class="open && 'opacity-0 pointer-events-none md:opacity-100 md:pointer-events-auto'"
+                action="{{ request()->routeIs('hilang.*') ? route('hilang.index') : route('temuan.index') }}"
                 method="GET">
-                <input type="search" placeholder="Search"
+                <input type="search" name="q" value="{{ request('q') }}" placeholder="Search"
                     class="peer w-32 focus:w-40 sm:w-48 sm:focus:w-64 transition-all duration-300 ease-in-out bg-white/15 hover:bg-white/25 focus:bg-white text-xs text-white focus:text-primary placeholder-white/60 focus:placeholder-secondary/60 rounded-full py-2 pl-9 pr-4 outline-none focus:ring-2 focus:ring-sky" />
                 <svg class="w-4 h-4 absolute left-3 pointer-events-none text-white peer-focus:text-secondary transition-colors"
                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -32,10 +33,11 @@
                         <a href={{ route('temuan.index') }}
                             class="block px-3 py-2 rounded-full hover:text-primary hover:bg-hint transition-colors">Penemuan</a>
                     </li>
-                    
+
                     <li class="flex items-center gap-3 pl-2">
                         @auth
-                            <a href="{{ route('postingan.index') }}" class="font-medium block px-3 py-2 rounded-full hover:text-primary hover:bg-hint transition-colors">{{ auth()->user()->name }}</a>
+                            <a href="{{ route('postingan.index') }}"
+                                class="font-medium block px-3 py-2 rounded-full hover:text-primary hover:bg-hint transition-colors">{{ auth()->user()->name }}</a>
                             <x-logout />
                         @endauth
 

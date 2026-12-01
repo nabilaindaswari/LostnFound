@@ -46,6 +46,40 @@ $title = 'Barang Hilang'
         </div>
         @endif
 
+        <form method="GET" action="{{ route('hilang.index') }}"
+            class="mb-6 flex flex-wrap gap-3 items-end">
+
+            <input type="search" name="q" value="{{ request('q') }}" placeholder="Cari nama/deskripsi"
+                class="px-3 py-2 rounded-lg border border-secondary/25 text-sm" />
+
+            <select name="category_id" class="px-3 py-2 rounded-lg border border-secondary/25 text-sm">
+                <option value="">Semua kategori</option>
+                @foreach ($categories as $category)
+                    <option value="{{ $category->id }}"
+                        {{ request('category_id') == $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
+                @endforeach
+            </select>
+
+            <select name="location_id" class="px-3 py-2 rounded-lg border border-secondary/25 text-sm">
+                <option value="">Semua lokasi</option>
+                @foreach ($locations as $location)
+                    <option value="{{ $location->id }}"
+                        {{ request('location_id') == $location->id ? 'selected' : '' }}>{{ $location->name }}</option>
+                @endforeach
+            </select>
+
+            <select name="status" class="px-3 py-2 rounded-lg border border-secondary/25 text-sm">
+                <option value="">Semua status</option>
+                @foreach (['open', 'claimed', 'done', 'closed'] as $status)
+                    <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>{{ $status }}</option>
+                @endforeach
+            </select>
+
+            <button type="submit" name="type" value="lost"
+                formaction="{{ route('hilang.index') }}"
+                class="px-4 py-2 rounded-lg bg-primary text-white text-sm">Cari di Hilang</button>
+        </form>
+
         <!-- daftar barang -->
         @forelse ($items as $item)
         @if ($loop->first)
@@ -102,7 +136,7 @@ $title = 'Barang Hilang'
 
         <!-- pagination -->
         <div class="mt-8">
-            {{ $items->links() }}
+            {{ $items->withQueryString()->links() }}
         </div>
 
     </main>

@@ -11,12 +11,35 @@ use Illuminate\Support\Facades\DB;
 
 class FoundItemController extends Controller
 {
-    public function showCatalog()
+    public function showCatalog(Request $request)
     {
-        $items = Item::where('type', 'found')->latest()->paginate(12);
-        return view('temuan.index', ['title' => 'Barang Temuan', 'items' => $items]);
+        $query = Item::where('type', 'found');
+        if($request->filled('q')){
+            $query->where(function($q) use ($request){
+                $q->where('name', 'like', '%' . $request->q . '%')->orWhere('description', 'like', '%' . $request->q . '%');
+
+            });
+        }
+        if($request->filled('category_id')){
+            $query->where('category_id', $request->category_id);
+        }
+        if($request->filled('location_id')){
+            $query->where('location_id', $request->location_id);
+        }
+        if($request->filled('status')){
+            $query->where('status', $request->status);
+        }
+        $items = $query->latest()->paginate(12);
+
+        return view('temuan.index', [
+            'title' => 'Barang Temuan',
+            'items' => $items,
+            'categories' =>Category::orderBy('name')->get(),
+            'locations' =>Location::orderBy('name')->get(),
+        ]);
+
     }
-    public function createTemuan(Request $request)
+        public function createTemuan(Request $request)
     {
         $data = $request->validate([
             'name' => 'required|string|max:50',

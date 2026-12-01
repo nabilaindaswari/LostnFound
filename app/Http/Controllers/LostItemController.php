@@ -11,10 +11,32 @@ use Illuminate\Support\Facades\DB;
 
 class LostItemController extends Controller
 {
-    public function showCatalog()
+    public function showCatalog(Request $request)
     {
-        $items = Item::where('type', 'lost')->latest()->paginate(12);
-        return view('hilang.index', ['title' => 'Barang Hilang', 'items' => $items]);
+        $query = Item::where('type', 'lost');
+        if ($request->filled('q')) {
+            $query->where(function ($q) use ($request) {
+                $q->where('name', 'like', '%' . $request->q . '%')->orWhere('description', 'like', '%' . $request->q . '%');
+
+            });
+        }
+        if ($request->filled('category_id')) {
+            $query->where('category_id', $request->category_id);
+        }
+        if ($request->filled('location_id')) {
+            $query->where('location_id', $request->location_id);
+        }
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+        $items = $query->latest()->paginate(12);
+
+        return view('hilang.index', [
+            'title' => 'Barang Hilang',
+            'items' => $items,
+            'categories' => Category::orderBy('name')->get(),
+            'locations' => Location::orderBy('name')->get(),
+        ]);
     }
     public function createHilang(Request $request)
     {
@@ -28,10 +50,9 @@ class LostItemController extends Controller
             'photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
-        if($data['photo']){
+        if ($data['photo']) {
             $path = $request->file('photo')->store('items', 'public');
-        }
-        else{
+        } else {
             $path = null;
         }
 
@@ -44,7 +65,7 @@ class LostItemController extends Controller
                 'name' => $data['name'],
                 'description' => $data['description'],
                 'location_detail' => $data['location_detail'] ?? null,
-                'event_date' => $data['event_date'],    
+                'event_date' => $data['event_date'],
                 'photo' => $path, //ini kalo gapake foto gmn? 
 
             ]);
@@ -60,7 +81,7 @@ class LostItemController extends Controller
         ]);
     }
     public function showid($id)
-    {   
+    {
         $item = Item::where('type', 'lost')->findOrFail($id);
         return view('hilang.detail', ['title' => 'Detail Hilang', 'item' => $item]);
     }
