@@ -50,7 +50,7 @@ class LostItemController extends Controller
             'photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
-        if ($data['photo']) {
+        if ($request->hasFile('photo')) {
             $path = $request->file('photo')->store('items', 'public');
         } else {
             $path = null;
