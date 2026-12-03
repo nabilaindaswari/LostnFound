@@ -23,7 +23,7 @@ class EnsureNotBanned
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->with('success', 'Akun terblokir');
+            return redirect()->route('login')->with('error', 'Akun kamu diblokir karena aktivitas mencurigakan atau pelanggaran.');
         }
         return $next($request);
     }

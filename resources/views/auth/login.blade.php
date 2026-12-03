@@ -35,6 +35,7 @@ $title = 'Login'
                 </div>
 
                 <x-alert />
+                <x-alert type="error" />
 
                 <!-- form -->
                 <form method="POST" action="{{ route('postLogin') }}" class="space-y-5"
@@ -92,14 +93,6 @@ $title = 'Login'
                         @error('password')
                         <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
                         @enderror
-                    </div>
-
-                    <!-- Remember Me -->
-                    <div class="flex items-center gap-2.5">
-                        <input type="checkbox" id="remember" name="remember" class="w-4 h-4 rounded accent-primary" />
-                        <label for="remember" class="text-sm text-secondary select-none">
-                            Ingat saya di perangkat ini
-                        </label>
                     </div>
 
                     <!-- Submit Button -->

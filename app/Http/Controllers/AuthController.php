@@ -55,7 +55,17 @@ class AuthController extends Controller
         ]);
 
         if (Auth::attempt($credentials)) {
-            $request->session() -> regenerate();
+            if (Auth::user()->isBanned()) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return redirect()->route('login')
+                    ->with('error', 'Akun kamu diblokir karena aktivitas mencurigakan atau pelanggaran.')
+                    ->onlyInput('email');
+            }
+
+            $request->session()->regenerate();
             // return kemana sebagi cadangan redirect
             return redirect()->intended(route('home'));
         }
