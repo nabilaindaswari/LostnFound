@@ -4,6 +4,7 @@
 
 namespace App\Http\Controllers;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use App\Models\ItemQuestion;
 use App\Models\Item;
@@ -24,49 +25,60 @@ class ClaimController extends Controller
             'answers.*' => 'required|in:a,b,c'
         ]);
 
-        if ($item->user_id === auth()->id()) {
-            return back()->with('error', 'Ini laporanmu sendiri.');
-        }
-        if (in_array($item->status, ['done', 'closed'], true)) {
-            return back()->with('error', 'Postingan sudah ditutup.');
-        }
-        $attempts = Claim::where('item_id', $item->id)
-            ->where('user_id', auth()->id())
-            ->count();
+        $result = DB::transaction(function () use ($item, $data) {
+            $lockedItem = Item::whereKey($item->id)->lockForUpdate()->first();
 
-        if ($attempts >= 2) {
-            return back()->with('error', 'Percobaan sudah habis.');
-        }
-
-        $count = 0;
-        foreach ($data['answers'] as $questionId => $answer) {
-            $q = ItemQuestion::where('id', $questionId)->where('item_id', $item->id)->first();
-            if ($q && $answer === $q->correct_option) {
-                $count++;
+            if (! $lockedItem || $lockedItem->type !== 'found') {
+                return ['type' => 'error', 'message' => 'Barang ini tidak memiliki fitur klaim.'];
             }
-        }
-        if ($count === 4) {
+            if ($lockedItem->user_id === auth()->id()) {
+                return ['type' => 'error', 'message' => 'Ini laporanmu sendiri.'];
+            }
+            if (in_array($lockedItem->status, ['done', 'closed'], true)) {
+                return ['type' => 'error', 'message' => 'Postingan sudah selesai atau ditutup.'];
+            }
+
+            $attempts = Claim::where('item_id', $lockedItem->id)
+                ->where('user_id', auth()->id())
+                ->count();
+
+            if ($attempts >= 2) {
+                return ['type' => 'error', 'message' => 'Percobaan sudah habis.'];
+            }
+
+            $count = 0;
+            foreach ($data['answers'] as $questionId => $answer) {
+                $q = ItemQuestion::where('id', $questionId)->where('item_id', $lockedItem->id)->first();
+                if ($q && $answer === $q->correct_option) {
+                    $count++;
+                }
+            }
+
             $claims = new Claim();
-            $item = Item::find($item->id); //objek dengan dengan id itemId
-            $item->status = 'claimed';
-            $claims->item_id = $item->id;
+            $claims->item_id = $lockedItem->id;
             $claims->correct_count = $count;
-            $claims->is_correct = true;
-            $claims->user_id = Auth::id();
-            $item->save();
-            $claims->save();
-            $item->user->notify(new ClaimCorrectNotification($item));
-            return redirect()->route('temuan.show', ['id' => $item->id])->with('success', 'Validasi sukses!');
-        }
-        else{
-            $claims = new Claim();
-            $claims->item_id = $item->id;
-            $claims->correct_count = $count;
-            $claims->is_correct = false;
+            $claims->is_correct = $count === 4;
             $claims->user_id = Auth::id();
             $claims->save();
-            return back()->with('error', 'Jawaban belum tepat. Sisa percobaan: '.(2-($attempts+1)));
+
+            if ($count === 4) {
+                if ($lockedItem->status === 'open') {
+                    $lockedItem->status = 'claimed';
+                    $lockedItem->save();
+                }
+                $lockedItem->user->notify(new ClaimCorrectNotification($lockedItem));
+
+                return ['type' => 'success', 'item_id' => $lockedItem->id];
+            }
+
+            return ['type' => 'error', 'message' => 'Jawaban belum tepat. Sisa percobaan: '.(2 - ($attempts + 1))];
+        });
+
+        if ($result['type'] === 'success') {
+            return redirect()->route('temuan.show', ['id' => $result['item_id']])->with('success', 'Validasi sukses!');
         }
+
+        return back()->with('error', $result['message']);
     }
 
 }

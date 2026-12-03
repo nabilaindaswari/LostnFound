@@ -6,6 +6,7 @@ use App\Http\Controllers\ClaimController;
 use App\Http\Controllers\PostinganController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 
@@ -35,7 +36,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('postLogout')->m
 // //// DISPLAY
 
 // temuan
-Route::get('/temuan', [FoundItemController::class, 'showCatalog'])->name('temuan.index');
+Route::get('/temuan', [FoundItemController::class, 'showCatalog'])->name('temuan.index')->middleware('banned');
 Route::get('/temuan/create', [FoundItemController::class, 'showCreate'])->name('temuan.create')->middleware(['auth', 'banned']);
 Route::get('/temuan/{id}', [FoundItemController::class, 'showid'])->name('temuan.show')->middleware(['auth', 'banned']);
 Route::post('/temuan', [FoundItemController::class, 'createTemuan'])->name('temuan.post')->middleware(['auth', 'banned']);
@@ -43,7 +44,7 @@ Route::post('/temuan', [FoundItemController::class, 'createTemuan'])->name('temu
 Route::post('/claim/{item}', [ClaimController::class, 'store'])->name('claim.store')->middleware(['auth', 'banned']);
 
 // hilang
-Route::get('/hilang', [LostItemController::class, 'showCatalog'])->name('hilang.index');
+Route::get('/hilang', [LostItemController::class, 'showCatalog'])->name('hilang.index')->middleware('banned');
 Route::get('/hilang/create', [LostItemController::class, 'showCreate'])->name('hilang.create')->middleware(['auth', 'banned']);
 Route::get('/hilang/{id}', [LostItemController::class, 'showid'])->name('hilang.show')->middleware(['auth', 'banned']);
 Route::post('/hilang', [LostItemController::class, 'createHilang'])->name('hilang.post')->middleware(['auth', 'banned']);
@@ -53,6 +54,10 @@ Route::post('/hilang', [LostItemController::class, 'createHilang'])->name('hilan
 Route::get('/postingan', [PostinganController::class, 'index'])->name('postingan.index')->middleware(['auth', 'banned']);
 Route::get('/postingan/{item}/claimers', [PostinganController::class, 'claimers'])->name('postingan.claimers')->middleware(['auth', 'banned']);
 Route::post('/postingan/{item}/status', [PostinganController::class, 'updateStatus'])->name('postingan.status')->middleware(['auth', 'banned']);
+
+// // Laporan
+Route::get('/lapor/{item}', [ReportController::class, 'create'])->name('reports.create')->middleware(['auth', 'banned']);
+Route::post('/lapor/{item}', [ReportController::class, 'store'])->name('reports.store')->middleware(['auth', 'banned']);
 
 // // Notifikasi
 Route::prefix('notifications')->name('notifications.')->middleware(['auth', 'banned'])->group(function () {
@@ -70,13 +75,16 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'banned', 'admin'])-
     Route::post('/users/{user}/unban', [AdminController::class, 'unban'])->name('users.unban');
     Route::get('/items', [AdminController::class, 'items'])->name('items');
     Route::post('/items/{item}/delete', [AdminController::class, 'deleteItem'])->name('items.delete');
+    Route::post('/items/{id}/reopen', [AdminController::class, 'reopenItem'])->name('items.reopen');
     Route::get('/suspicious', [AdminController::class, 'suspicious'])->name('suspicious');
+    Route::get('/reports', [AdminController::class, 'reports'])->name('reports');
+    Route::post('/reports/{report}/status', [AdminController::class, 'updateReport'])->name('reports.status');
 });
 
 Route::get('/', function () {
     return view('home', ['title'=> 'Home']);
     // masih sementara
-})->name('home');
+})->name('home')->middleware('banned');
 
 
 Route::fallback(function () {

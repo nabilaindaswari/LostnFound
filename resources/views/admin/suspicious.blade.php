@@ -20,8 +20,8 @@ $title = 'Aktivitas Mencurigakan';
 
         <!-- heading -->
         <div class="mb-8">
-            <a href="{{ route('admin.index') }}" class="text-sm text-secondary hover:underline">
-                &larr; Panel admin
+            <a href="{{ route('postingan.index') }}" class="text-sm text-secondary hover:underline">
+                &larr; Kembali ke profil
             </a>
             <h1 class="mt-3 text-3xl font-semibold tracking-tight">
                 Aktivitas

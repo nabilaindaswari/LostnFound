@@ -46,13 +46,6 @@
                                 @endif
                             </a>
                         </li>
-
-                        @if (auth()->user()->isAdmin())
-                            <li>
-                                <a href="{{ route('admin.index') }}"
-                                    class="block px-3 py-2 rounded-full hover:text-primary hover:bg-hint transition-colors">Admin</a>
-                            </li>
-                        @endif
                     @endauth
 
                     <li class="flex items-center gap-3 pl-2">
@@ -110,12 +103,6 @@
                         @endif
                     </a>
                 </li>
-                @if (auth()->user()->isAdmin())
-                    <li>
-                        <a href="{{ route('admin.index') }}" @click="open = false"
-                            class="inline-block pb-1 border-b border-white/40 hover:opacity-60 transition-opacity">Admin</a>
-                    </li>
-                @endif
             @endauth
             <li class="flex flex-col items-center justify-center gap-3">
                 @auth

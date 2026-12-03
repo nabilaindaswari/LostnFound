@@ -20,8 +20,8 @@ $title = 'Kelola Postingan';
 
         <!-- heading -->
         <div class="mb-8">
-            <a href="{{ route('admin.index') }}" class="text-sm text-secondary hover:underline">
-                &larr; Panel admin
+            <a href="{{ route('postingan.index') }}" class="text-sm text-secondary hover:underline">
+                &larr; Kembali ke profil
             </a>
             <h1 class="mt-3 text-3xl font-semibold tracking-tight">
                 Kelola
@@ -30,7 +30,7 @@ $title = 'Kelola Postingan';
                 </span>
             </h1>
             <p class="mt-2 text-sm text-secondary">
-                Termasuk postingan berstatus closed dan yang sudah dihapus.
+                Termasuk postingan yang ditutup atau ditangguhkan admin.
             </p>
         </div>
 
@@ -62,29 +62,47 @@ $title = 'Kelola Postingan';
                             <td class="px-4 py-3 text-secondary">{{ $item->category->name }}</td>
                             <td class="px-4 py-3 text-secondary">{{ $item->location->name }}</td>
                             <td class="px-4 py-3">
-                                @if ($item->trashed())
-                                    <span class="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded">Dihapus</span>
+                                @if ($item->trashed() || $item->status === 'closed')
+                                    <span class="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded">Ditutup</span>
                                 @else
                                     <span class="text-xs bg-hint px-2 py-0.5 rounded">Aktif</span>
                                 @endif
                             </td>
                             <td class="px-4 py-3">
                                 <div class="flex flex-wrap items-center gap-3">
-                                    @if (! $item->trashed())
+                                    @if (! $item->trashed() && $item->status !== 'closed')
                                         <a href="{{ route($item->type === 'found' ? 'temuan.show' : 'hilang.show', ['id' => $item->id]) }}"
                                             class="text-xs font-medium text-secondary hover:underline">
                                             Lihat
                                         </a>
 
                                         <form method="POST" action="{{ route('admin.items.delete', ['item' => $item->id]) }}"
-                                            onsubmit="return confirm('Hapus postingan ini?')">
+                                            @submit.prevent="$dispatch('open-confirm', {
+                                                form: $el,
+                                                title: 'Tutup postingan ini?',
+                                                message: 'Postingan akan ditangguhkan dan disembunyikan dari tampilan publik sampai dibuka kembali.',
+                                                confirmText: 'Ya, tutup',
+                                                danger: true
+                                            })">
                                             @csrf
                                             <button type="submit" class="text-xs font-medium text-red-600 hover:underline">
-                                                Hapus
+                                                Tutup
                                             </button>
                                         </form>
                                     @else
-                                        <span class="text-xs text-secondary">-</span>
+                                        <form method="POST" action="{{ route('admin.items.reopen', ['id' => $item->id]) }}"
+                                            @submit.prevent="$dispatch('open-confirm', {
+                                                form: $el,
+                                                title: 'Buka kembali postingan ini?',
+                                                message: 'Postingan akan aktif kembali dan tampil di katalog publik.',
+                                                confirmText: 'Ya, buka kembali',
+                                                danger: false
+                                            })">
+                                            @csrf
+                                            <button type="submit" class="text-xs font-medium text-primary hover:underline">
+                                                Buka kembali
+                                            </button>
+                                        </form>
                                     @endif
                                 </div>
                             </td>
@@ -104,6 +122,8 @@ $title = 'Kelola Postingan';
         <div class="mt-8">
             {{ $items->links() }}
         </div>
+
+        <x-confirm-modal />
 
     </main>
 </body>

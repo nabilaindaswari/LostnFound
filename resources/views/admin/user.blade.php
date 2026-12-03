@@ -20,8 +20,8 @@ $title = 'Detail Pengguna';
 
         <!-- heading -->
         <div class="mb-8">
-            <a href="{{ route('admin.users') }}" class="text-sm text-secondary hover:underline">
-                &larr; Kelola pengguna
+            <a href="{{ $backUrl }}" class="text-sm text-secondary hover:underline">
+                &larr; Kembali
             </a>
             <h1 class="mt-3 text-3xl font-semibold tracking-tight">
                 {{ $user->name }}
@@ -109,8 +109,8 @@ $title = 'Detail Pengguna';
                                 <td class="px-4 py-3">{{ $item->status }}</td>
                                 <td class="px-4 py-3 text-secondary">{{ $item->event_date->format('d/m/Y') }}</td>
                                 <td class="px-4 py-3">
-                                    @if ($item->trashed())
-                                        <span class="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded">Dihapus</span>
+                                    @if ($item->trashed() || $item->status === 'closed')
+                                        <span class="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded">Ditutup</span>
                                     @else
                                         <span class="text-xs bg-hint px-2 py-0.5 rounded">Aktif</span>
                                     @endif

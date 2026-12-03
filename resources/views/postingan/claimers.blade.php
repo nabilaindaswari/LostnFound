@@ -13,8 +13,8 @@ $title = 'Daftar Klaim Benar';
     <x-nav />
 
     <main class="w-full max-w-4xl mx-auto px-6 lg:px-8 py-12">
-        <a href="{{ route('postingan.index') }}" class="text-sm text-secondary hover:underline">
-            &larr; Kembali ke postingan saya
+        <a href="{{ $backUrl }}" class="text-sm text-secondary hover:underline">
+            &larr; Kembali
         </a>
 
         <h1 class="mt-4 text-3xl font-semibold tracking-tight">
