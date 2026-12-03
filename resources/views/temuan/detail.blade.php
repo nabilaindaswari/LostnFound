@@ -20,50 +20,95 @@ $title = 'Detail Temuan'
         <x-alert />
         <x-alert type="error" />
 
-        <!-- kembali -->
-        <a href="{{ route('temuan.index') }}" class="text-sm text-secondary hover:underline">
-            &larr; Kembali
-        </a>
+        <!-- kembali & laporkan -->
+        <div class="flex items-center justify-between gap-4">
+            <a href="{{ $backUrl }}" class="text-sm text-secondary hover:underline">
+                &larr; Kembali
+            </a>
+
+            @auth
+                @if ($item->user_id !== auth()->id())
+                    @if ($alreadyReported)
+                        <span class="text-xs px-3 py-1.5 rounded-lg border border-secondary/25 text-secondary">
+                            Laporan terkirim
+                        </span>
+                    @else
+                        <a href="{{ route('reports.create', ['item' => $item->id]) }}"
+                            class="text-xs px-3 py-1.5 rounded-lg border border-red-300 text-red-700 hover:bg-red-50 transition-colors">
+                            Laporkan
+                        </a>
+                    @endif
+                @endif
+            @endauth
+        </div>
 
         <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-8">
 
             <!-- foto -->
-            <div class="aspect-[4/3] md:aspect-square rounded-lg border border-secondary/25 overflow-hidden">
-                <img src="{{ asset('storage/' . $item->photo) }}" alt="{{ $item->name }}"
-                    class="w-full h-full object-cover" />
+            @php
+                $gallery = collect([$item->photo])
+                    ->merge($item->photos->pluck('path'))
+                    ->filter()
+                    ->values();
+            @endphp
+            <div x-data="{ activePhoto: @js(asset('storage/' . $gallery->first())) }">
+                <div class="aspect-[4/3] md:aspect-square rounded-lg border border-secondary/25 overflow-hidden">
+                    <img :src="activePhoto" src="{{ asset('storage/' . $gallery->first()) }}" alt="{{ $item->name }}"
+                        class="w-full h-full object-cover" />
+                </div>
+
+                @if ($gallery->count() > 1)
+                    <div class="mt-3 grid grid-cols-5 gap-2">
+                        @foreach ($gallery as $photoPath)
+                            @php $photoUrl = asset('storage/' . $photoPath); @endphp
+                            <button type="button" @click="activePhoto = @js($photoUrl)"
+                                :class="activePhoto === @js($photoUrl) ? 'border-primary ring-2 ring-sky' : 'border-secondary/25 opacity-75 hover:opacity-100 hover:border-sky'"
+                                class="aspect-square rounded-lg border overflow-hidden transition-all cursor-pointer">
+                                <img src="{{ $photoUrl }}" alt="{{ $item->name }}"
+                                    class="w-full h-full object-cover" />
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
             </div>
 
             <!-- info barang -->
+            @php
+                $statusLabels = [
+                    'open' => 'Tersedia',
+                    'claimed' => 'Dalam klaim',
+                    'done' => 'Selesai',
+                ];
+            @endphp
             <div>
                 <span class="text-xs bg-hint px-2 py-0.5 rounded">
                     {{ $item->category->name }}
                 </span>
                 
-                <span class="ml-2 text-xs bg-sky/30 px-2 py-0.5 rounded">
-                    {{ $item->status }}
+                <span class="ml-2 text-xs px-2 py-0.5 rounded {{ $item->status === 'done' ? 'bg-secondary/15 text-secondary' : 'bg-sky/30' }}">
+                    {{ $statusLabels[$item->status] ?? $item->status }}
                 </span>
 
                 <h1 class="mt-3 text-3xl font-semibold tracking-tight">
-                    <span class=" px-2">{{ $item->name }}</span>
+                    {{ $item->name }}
                 </h1>
 
                 <p class="mt-4 text-sm text-secondary whitespace-pre-line">{{ $item->description }}</p>
                 
                 <!-- detail -->
-                @if ($item->location_detail)
-                <div class="flex justify-between gap-4">
-                    <dt class="text-secondary">Detail lokasi</dt>
-                    <dd class="font-medium text-right">{{ $item->location_detail }}</dd>
-                </div>
-                @endif
                 <dl class="mt-6 pt-6 border-t border-secondary/15 space-y-3 text-sm">
                     <div class="flex justify-between gap-4">
                         <dt class="text-secondary">Lokasi ditemukan</dt>
                         <dd class="font-medium text-right">{{ $item->location->name }}</dd>
                     </div>
 
-                    <!-- detail lokasi, hanya tampil kalo diisi -->
-                    
+                    @if ($item->location_detail)
+                        <div class="flex justify-between gap-4">
+                            <dt class="text-secondary">Detail lokasi</dt>
+                            <dd class="font-medium text-right">{{ $item->location_detail }}</dd>
+                        </div>
+                    @endif
+
                     <div class="flex justify-between gap-4">
                         <dt class="text-secondary">Tanggal ditemukan</dt>
                         <dd class="font-medium text-right">{{ $item->event_date->format('d/m/Y') }}</dd>
@@ -133,13 +178,21 @@ $title = 'Detail Temuan'
             <div class="mt-4 px-4 py-3 rounded-lg border border-secondary/25 text-sm text-secondary">
                 Kamu telah berhasil membuktikan kamu pemiliknya.
             </div>
+            @elseif (in_array($item->status, ['done', 'closed'], true))
+            <div class="mt-4 px-4 py-3 rounded-lg border border-secondary/25 text-sm text-secondary">
+                Barang ini sudah ditandai selesai oleh pelapor dan tidak dapat diklaim lagi.
+            </div>
             @else
             <p class="mt-2 text-sm text-secondary">
                 Jawab {{ $item->questions->count() }} pertanyaan berikut untuk membuktikan bahwa barang ini milikmu.
             </p>
+            <p class="mt-1 text-xs text-secondary">
+                Sisa percobaan: {{ max(0, 2 - $attempts) }} dari 2
+            </p>
 
                 @if ($attempts <2)
-                    <form method="POST" action="{{ route('claim.store', $item->id)}}" class="mt-6 space-y-5">
+                    <form method="POST" action="{{ route('claim.store', $item->id)}}" class="mt-6 space-y-5"
+                        x-data="{ submitting: false }" @submit="submitting = true">
                         @csrf
                         <!-- diurutkan sesuai kolom order, yang diisi di controller createTemuan -->
                         @foreach ($item->questions->sortBy('order') as $question)
@@ -168,8 +221,9 @@ $title = 'Detail Temuan'
                         @endforeach
                         
                         <!-- Submit Button -->
-                        <button type="submit"
-                        class="w-full px-4 py-2.5 rounded-lg bg-primary hover:bg-secondary text-white text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-sky focus:ring-offset-2">
+                        <button type="submit" :disabled="submitting"
+                        class="w-full px-4 py-2.5 rounded-lg bg-primary hover:bg-secondary disabled:opacity-50 text-white text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-sky focus:ring-offset-2"
+                        x-text="submitting ? 'Mengirim...' : 'Kirim jawaban'">
                         Kirim jawaban
                     </button>
                 </form>

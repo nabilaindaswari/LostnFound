@@ -42,6 +42,13 @@ $title = 'Barang Hilang'
         <x-alert />
         <x-alert type="error" />
 
+        @php
+            $statusLabels = [
+                'open' => 'Tersedia',
+                'done' => 'Selesai',
+            ];
+        @endphp
+
         <form method="GET" action="{{ route('hilang.index') }}"
             class="mb-6 flex flex-wrap gap-3 items-end">
 
@@ -66,14 +73,22 @@ $title = 'Barang Hilang'
 
             <select name="status" class="px-3 py-2 rounded-lg border border-secondary/25 text-sm">
                 <option value="">Semua status</option>
-                @foreach (['open', 'claimed', 'done', 'closed'] as $status)
-                    <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>{{ $status }}</option>
+                @foreach ($statusLabels as $statusValue => $statusLabel)
+                    <option value="{{ $statusValue }}" {{ request('status') === $statusValue ? 'selected' : '' }}>{{ $statusLabel }}</option>
                 @endforeach
             </select>
 
-            <button type="submit" name="type" value="lost"
-                formaction="{{ route('hilang.index') }}"
-                class="px-4 py-2 rounded-lg bg-primary text-white text-sm">Cari di Hilang</button>
+            <select name="sort" class="px-3 py-2 rounded-lg border border-secondary/25 text-sm">
+                <option value="latest" {{ request('sort', 'latest') === 'latest' ? 'selected' : '' }}>Terbaru</option>
+                <option value="oldest" {{ request('sort') === 'oldest' ? 'selected' : '' }}>Terlama</option>
+                <option value="event_newest" {{ request('sort') === 'event_newest' ? 'selected' : '' }}>Tanggal hilang terbaru</option>
+                <option value="event_oldest" {{ request('sort') === 'event_oldest' ? 'selected' : '' }}>Tanggal hilang terlama</option>
+            </select>
+
+            <button type="submit"
+                class="px-4 py-2 rounded-lg bg-primary hover:bg-secondary text-white text-sm transition-colors">Cari di Hilang</button>
+            <a href="{{ route('hilang.index') }}"
+                class="px-4 py-2 rounded-lg border border-secondary/25 text-sm hover:border-sky transition-colors">Reset</a>
         </form>
 
         <!-- daftar barang -->
@@ -84,13 +99,16 @@ $title = 'Barang Hilang'
 
             <!-- card -->
             <a href="{{ route('hilang.show', ['id' => $item->id]) }}"
-                class="group block rounded-lg border border-secondary/25 overflow-hidden hover:border-sky transition-colors">
+                class="group block rounded-lg border border-secondary/25 overflow-hidden hover:border-sky transition-colors {{ $item->status === 'done' ? 'opacity-60 bg-secondary/5' : '' }}">
 
                 <!-- foto -->
+                @php
+                    $cover = $item->photo ?? $item->photos->first()?->path;
+                @endphp
                 <div class="aspect-[4/3] bg-hint overflow-hidden">
-                    @if ($item->photo)
-                    <img src="{{ asset('storage/' . $item->photo) }}" alt="{{ $item->name }}"
-                        class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                    @if ($cover)
+                    <img src="{{ asset('storage/' . $cover) }}" alt="{{ $item->name }}"
+                        class="w-full h-full object-cover {{ $item->status === 'done' ? '' : 'group-hover:scale-105' }} transition-transform" />
                     @else
                     <div class="w-full h-full flex flex-col items-center justify-center gap-2 text-sm text-secondary">
                         <svg class="w-8 h-8 text-secondary/40" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -105,9 +123,14 @@ $title = 'Barang Hilang'
 
                 <!-- info -->
                 <div class="p-4">
-                    <span class="text-xs bg-hint px-2 py-0.5 rounded">
-                        {{ $item->category->name }}
-                    </span>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-xs bg-hint px-2 py-0.5 rounded">
+                            {{ $item->category->name }}
+                        </span>
+                        <span class="text-xs px-2 py-0.5 rounded {{ $item->status === 'done' ? 'bg-secondary/15 text-secondary' : 'bg-sky/30' }}">
+                            {{ $statusLabels[$item->status] ?? $item->status }}
+                        </span>
+                    </div>
 
                     
                     <h2 class="mt-2 text-base font-semibold tracking-tight truncate">

@@ -16,7 +16,7 @@ $title = 'Laporkan Temuan'
     <x-nav />
 
     <main class="w-full max-w-2xl mx-auto px-6 lg:px-8 py-5">
-        <a href="{{ route('temuan.index') }}" class="text-sm text-secondary hover:underline">
+        <a href="{{ $backUrl }}" class="text-sm text-secondary hover:underline">
             &larr; Kembali
         </a>
         <!-- heading -->
@@ -33,7 +33,8 @@ $title = 'Laporkan Temuan'
         </div>
 
         <!-- form -->
-        <form method="POST" action="{{ route('temuan.post') }}" enctype="multipart/form-data" class="space-y-3">
+        <form method="POST" action="{{ route('temuan.post') }}" enctype="multipart/form-data" class="space-y-3"
+            x-data="{ submitting: false }" @submit="submitting = true">
             @csrf
 
             <!-- nama barang -->
@@ -151,6 +152,21 @@ $title = 'Laporkan Temuan'
                 @enderror
             </div>
 
+            <!-- foto tambahan -->
+            <div>
+                <label for="photos" class="block mb-1.5 text-sm font-medium">
+                    Foto tambahan <span class="text-secondary text-xs"> *(Opsional) maksimal 4 foto, 2 MB per foto </span>
+                </label>
+                <input type="file" id="photos" name="photos[]" accept="image/png,image/jpeg" multiple
+                    class="w-full px-3.5 py-2.5 rounded-lg border border-secondary/25 text-sm file:mr-3 file:px-3 file:py-1 file:rounded file:border-0 file:bg-hint file:text-sm outline-none focus:border-sky focus:ring-2 focus:ring-sky transition-colors" />
+                @error('photos')
+                <p class="mt-1.5 text-xs text-[#FF2200]">{{ $message }}</p>
+                @enderror
+                @error('photos.*')
+                <p class="mt-1.5 text-xs text-[#FF2200]">{{ $message }}</p>
+                @enderror
+            </div>
+
             <!-- pertanyaan verifikasi -->
             <div class="pt-6 border-t border-secondary">
                 <h2 class="text-xl font-semibold tracking-tight">
@@ -223,8 +239,9 @@ $title = 'Laporkan Temuan'
             @endfor
 
             <!-- Submit Button -->
-            <button type="submit"
-                class="w-full px-4 py-2.5 rounded-lg bg-primary hover:bg-secondary text-white text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-sky focus:ring-offset-2">
+            <button type="submit" :disabled="submitting"
+                class="w-full px-4 py-2.5 rounded-lg bg-primary hover:bg-secondary disabled:opacity-50 text-white text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-sky focus:ring-offset-2"
+                x-text="submitting ? 'Mengirim...' : 'Kirim laporan'">
                 Kirim laporan
             </button>
         </form>

@@ -21,18 +21,57 @@ $title = 'Detail Kehilangan'
         <x-alert />
         <x-alert type="error" />
 
-        <!-- kembali -->
-        <a href="{{ route('hilang.index') }}" class="text-sm text-secondary hover:underline">
-            &larr; Kembali
-        </a>
+        <!-- kembali & laporkan -->
+        <div class="flex items-center justify-between gap-4">
+            <a href="{{ $backUrl }}" class="text-sm text-secondary hover:underline">
+                &larr; Kembali
+            </a>
+
+            @auth
+                @if ($item->user_id !== auth()->id())
+                    @if ($alreadyReported)
+                        <span class="text-xs px-3 py-1.5 rounded-lg border border-secondary/25 text-secondary">
+                            Laporan terkirim
+                        </span>
+                    @else
+                        <a href="{{ route('reports.create', ['item' => $item->id]) }}"
+                            class="text-xs px-3 py-1.5 rounded-lg border border-red-300 text-red-700 hover:bg-red-50 transition-colors">
+                            Laporkan
+                        </a>
+                    @endif
+                @endif
+            @endauth
+        </div>
 
         <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-8">
 
             <!-- foto -->
-            @if ($item->photo)
-                <div class="aspect-[4/3] md:aspect-square rounded-lg border border-secondary/25 overflow-hidden">
-                    <img src="{{ asset('storage/' . $item->photo) }}" alt="{{ $item->name }}"
-                        class="w-full h-full object-cover" />
+            @php
+                $gallery = collect([$item->photo])
+                    ->merge($item->photos->pluck('path'))
+                    ->filter()
+                    ->values();
+            @endphp
+            @if ($gallery->isNotEmpty())
+                <div x-data="{ activePhoto: @js(asset('storage/' . $gallery->first())) }">
+                    <div class="aspect-[4/3] md:aspect-square rounded-lg border border-secondary/25 overflow-hidden">
+                        <img :src="activePhoto" src="{{ asset('storage/' . $gallery->first()) }}" alt="{{ $item->name }}"
+                            class="w-full h-full object-cover" />
+                    </div>
+
+                    @if ($gallery->count() > 1)
+                        <div class="mt-3 grid grid-cols-5 gap-2">
+                            @foreach ($gallery as $photoPath)
+                                @php $photoUrl = asset('storage/' . $photoPath); @endphp
+                                <button type="button" @click="activePhoto = @js($photoUrl)"
+                                    :class="activePhoto === @js($photoUrl) ? 'border-primary ring-2 ring-sky' : 'border-secondary/25 opacity-75 hover:opacity-100 hover:border-sky'"
+                                    class="aspect-square rounded-lg border overflow-hidden transition-all cursor-pointer">
+                                    <img src="{{ $photoUrl }}" alt="{{ $item->name }}"
+                                        class="w-full h-full object-cover" />
+                                </button>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
             @else
                 <div
@@ -47,31 +86,46 @@ $title = 'Detail Kehilangan'
             @endif
 
             <!-- info barang -->
+            @php
+                $statusLabels = [
+                    'open' => 'Tersedia',
+                    'done' => 'Selesai',
+                ];
+            @endphp
             <div>
                 <span class="text-xs bg-hint px-2 py-0.5 rounded">
                     {{ $item->category->name }}
                 </span>
 
+                <span class="ml-2 text-xs px-2 py-0.5 rounded {{ $item->status === 'done' ? 'bg-secondary/15 text-secondary' : 'bg-sky/30' }}">
+                    {{ $statusLabels[$item->status] ?? $item->status }}
+                </span>
 
                 <h1 class="mt-3 text-3xl font-semibold tracking-tight">
-                    <span class=" px-2">{{ $item->name }}</span>
+                    {{ $item->name }}
                 </h1>
 
                 <p class="mt-4 text-sm text-secondary whitespace-pre-line">{{ $item->description }}</p>
 
-                <!-- detail -->
-                @if ($item->location_detail)
-                    <div class="flex justify-between gap-4">
-                        <dt class="text-secondary">Detail lokasi</dt>
-                        <dd class="font-medium text-right">{{ $item->location_detail }}</dd>
+                @if ($item->status === 'done')
+                    <div class="mt-4 px-4 py-3 rounded-lg border border-secondary/25 bg-secondary/5 text-sm text-secondary">
+                        Barang ini sudah ditandai selesai (ditemukan) oleh pemiliknya.
                     </div>
                 @endif
+
+                <!-- detail -->
                 <dl class="mt-6 pt-6 border-t border-secondary/15 space-y-3 text-sm">
                     <div class="flex justify-between gap-4">
                         <dt class="text-secondary">Lokasi hilang</dt>
                         <dd class="font-medium text-right">{{ $item->location->name }}</dd>
                     </div>
 
+                    @if ($item->location_detail)
+                        <div class="flex justify-between gap-4">
+                            <dt class="text-secondary">Detail lokasi</dt>
+                            <dd class="font-medium text-right">{{ $item->location_detail }}</dd>
+                        </div>
+                    @endif
 
                     <div class="flex justify-between gap-4">
                         <dt class="text-secondary">Estimasi tanggal hilang</dt>

@@ -46,4 +46,14 @@ class Item extends Model
         return $this->hasMany(Claim::class);
     }
 
+    public function photos(): HasMany
+    {
+        return $this->hasMany(ItemPhoto::class)->orderBy('order');
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(Report::class);
+    }
+
 }

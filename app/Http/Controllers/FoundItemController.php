@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Item;
+use App\Models\ItemPhoto;
 use App\Models\ItemQuestion;
 use App\Models\Location;
 use App\Models\Category;
@@ -13,7 +14,7 @@ class FoundItemController extends Controller
 {
     public function showCatalog(Request $request)
     {
-        $query = Item::where('type', 'found');
+        $query = Item::where('type', 'found')->where('status', '!=', 'closed');
         if($request->filled('q')){
             $query->where(function($q) use ($request){
                 $q->where('name', 'like', '%' . $request->q . '%')->orWhere('description', 'like', '%' . $request->q . '%');
@@ -29,7 +30,15 @@ class FoundItemController extends Controller
         if($request->filled('status')){
             $query->where('status', $request->status);
         }
-        $items = $query->latest()->paginate(12);
+
+        match ($request->input('sort')) {
+            'oldest' => $query->oldest(),
+            'event_newest' => $query->orderByDesc('event_date')->latest(),
+            'event_oldest' => $query->orderBy('event_date')->oldest(),
+            default => $query->latest(),
+        };
+
+        $items = $query->paginate(12);
 
         return view('temuan.index', [
             'title' => 'Barang Temuan',
@@ -50,6 +59,8 @@ class FoundItemController extends Controller
             'event_date' => 'required|date|before_or_equal:today',
             'kept_by' => 'required|max:100',
             'photo' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+            'photos' => 'nullable|array|max:4',
+            'photos.*' => 'image|mimes:jpeg,png,jpg|max:2048',
             'questions' => 'required|array|size:4',
             'questions.*.question' => 'required|string|max:255',
             'questions.*.option_a' => 'required|string|max:255',
@@ -59,7 +70,8 @@ class FoundItemController extends Controller
         ]);
 
         $path = $request->file('photo')->store('items', 'public');
-        $item = DB::transaction(function () use ($data, $path) {
+        $photoFiles = $request->file('photos', []);
+        $item = DB::transaction(function () use ($data, $path, $photoFiles) {
             $item = Item::create([
                 'type' => 'found',
                 'user_id' => auth()->id(),
@@ -74,6 +86,14 @@ class FoundItemController extends Controller
 
                 // 'status' => $data['status'],
             ]);
+
+            foreach (array_values($photoFiles) as $order => $photoFile) {
+                ItemPhoto::create([
+                    'item_id' => $item->id,
+                    'path' => $photoFile->store('items', 'public'),
+                    'order' => $order + 1,
+                ]);
+            }
 
             foreach ($data['questions'] as $order => $q) {
                 ItemQuestion::create([
@@ -91,18 +111,21 @@ class FoundItemController extends Controller
         });
         return redirect()->route('temuan.show', ['id' => $item->id])->with('success', 'Laporan berhasil dibuat');
     }
-    public function showCreate()
+    public function showCreate(Request $request)
     {
         return view('temuan.create', [
             'categories' => Category::orderBy('name')->get(),
             'locations' => Location::orderBy('name')->get(),
+            'backUrl' => $this->resolveBackUrl($request, 'back.temuan.create', route('temuan.index'), ['/temuan/create', '/login', '/register']),
         ]);
     }
-    public function showid($id)
+    public function showid(Request $request, $id)
     {   
-        $item = Item::findOrFail($id);
+        $item = Item::where('type', 'found')->where('status', '!=', 'closed')->with('photos')->findOrFail($id);
         $attempts = $item->claims()->where('user_id', auth()->id())->count();
         $claimbenar = $item->claims()->where('user_id', auth()->id())->where('is_correct', true)->exists();
-        return view('temuan.detail', ['title' => 'Detail Temuan', 'item' => $item, 'attempts' => $attempts, 'claimBenar' => $claimbenar]);
+        $alreadyReported = $item->reports()->where('user_id', auth()->id())->exists();
+        $backUrl = $this->resolveBackUrl($request, 'back.temuan.' . $id, route('temuan.index'), ['/temuan/create', '/lapor/', '/claim/', '/login', '/register']);
+        return view('temuan.detail', ['title' => 'Detail Temuan', 'item' => $item, 'attempts' => $attempts, 'claimBenar' => $claimbenar, 'alreadyReported' => $alreadyReported, 'backUrl' => $backUrl]);
     }
 }
