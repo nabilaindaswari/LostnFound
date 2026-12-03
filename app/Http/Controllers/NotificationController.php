@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Item;
+use App\Notifications\ReportCreatedNotification;
 
 class NotificationController extends Controller
 {
@@ -17,6 +18,12 @@ class NotificationController extends Controller
     {
         $notification = auth()->user()->notifications()->findOrFail($id);
         $notification->markAsRead();
+
+        if (($notification->data['type'] ?? null) === 'report' || $notification->type === ReportCreatedNotification::class) {
+            if (auth()->user()->isAdmin()) {
+                return redirect()->to(route('postingan.index') . '#laporan-masuk');
+            }
+        }
 
         $item = isset($notification->data['item_id'])
             ? Item::find($notification->data['item_id'])
