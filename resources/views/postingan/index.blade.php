@@ -189,9 +189,15 @@ $title = 'Profil Saya'
                                                 </a>
                                             @elseif ($report->item)
                                                 <span class="text-secondary">{{ $report->item->name }}</span>
-                                                <span class="ml-1 text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded">Ditutup</span>
                                             @else
                                                 <span class="text-secondary">Postingan tidak tersedia</span>
+                                            @endif
+
+                                            @if ($report->item)
+                                                <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                                                    <x-item-badge kind="type" :value="$report->item->type" />
+                                                    <x-item-badge kind="status" :value="$report->item->status" />
+                                                </div>
                                             @endif
                                         </td>
                                         <td class="px-4 py-3 text-secondary">{{ $report->user->name }}</td>

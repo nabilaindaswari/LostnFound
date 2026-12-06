@@ -56,8 +56,8 @@ $title = 'Kelola Postingan';
                     @forelse ($items as $item)
                         <tr class="border-t border-secondary/15">
                             <td class="px-4 py-3 font-medium">{{ $item->name }}</td>
-                            <td class="px-4 py-3">{{ $item->type }}</td>
-                            <td class="px-4 py-3">{{ $item->status }}</td>
+                            <td class="px-4 py-3"><x-item-badge kind="type" :value="$item->type" /></td>
+                            <td class="px-4 py-3"><x-item-badge kind="status" :value="$item->status" /></td>
                             <td class="px-4 py-3 text-secondary">{{ $item->user->name }}</td>
                             <td class="px-4 py-3 text-secondary">{{ $item->category->name }}</td>
                             <td class="px-4 py-3 text-secondary">{{ $item->location->name }}</td>
